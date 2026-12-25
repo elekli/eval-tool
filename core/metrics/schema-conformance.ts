@@ -2,7 +2,9 @@ import Ajv from 'ajv';
 import addFormats from 'ajv-formats';
 
 // Single shared Ajv instance — compile-and-cache validators by schema reference.
-const ajv = new Ajv({ allErrors: false });
+// strict: false because tool schemas come from outside: MCP servers generated from
+// OpenAPI keep keywords such as `example`, and strict mode throws on unknown keywords.
+const ajv = new Ajv({ allErrors: false, strict: false });
 addFormats(ajv);
 
 const cache = new WeakMap<object, ReturnType<typeof ajv.compile>>();

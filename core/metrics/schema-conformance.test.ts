@@ -29,3 +29,27 @@ test('extra properties still valid (schema does not use additionalProperties:fal
 test('null args fail closed', () => {
   expect(validArguments(schema, null)).toBe(false);
 });
+
+describe('schemas generated from OpenAPI', () => {
+  // MCP servers built from an OpenAPI spec keep keywords JSON Schema does not define.
+  const openApiSchema = {
+    type: 'object',
+    properties: {
+      ca_types: {
+        type: 'array',
+        items: { type: 'string', enum: ['Split', 'Dividend'], example: 'Dividend' },
+      },
+    },
+    required: ['ca_types'],
+  };
+
+  test('accepts valid args when the schema has an "example" keyword', () => {
+    expect(validArguments(openApiSchema, { ca_types: ['Split'] })).toBe(true);
+  });
+
+  test('still rejects invalid args when the schema has an "example" keyword', () => {
+    expect(validArguments(openApiSchema, { ca_types: 'Split' })).toBe(false);
+    expect(validArguments(openApiSchema, { ca_types: ['Other'] })).toBe(false);
+    expect(validArguments(openApiSchema, {})).toBe(false);
+  });
+});
