@@ -53,3 +53,26 @@ describe('schemas generated from OpenAPI', () => {
     expect(validArguments(openApiSchema, {})).toBe(false);
   });
 });
+
+describe('schemas declaring JSON Schema 2020-12', () => {
+  const schema2020 = {
+    $schema: 'https://json-schema.org/draft/2020-12/schema',
+    type: 'object',
+    properties: {
+      // prefixItems only has meaning in 2020-12; draft-07 would ignore it.
+      range: { type: 'array', prefixItems: [{ type: 'number' }, { type: 'number' }] },
+      day: { type: 'string', format: 'date' },
+    },
+    required: ['range'],
+  };
+
+  test('accepts valid args', () => {
+    expect(validArguments(schema2020, { range: [1, 2], day: '2026-12-29' })).toBe(true);
+  });
+
+  test('rejects args that break 2020-12 keywords, formats, or required', () => {
+    expect(validArguments(schema2020, { range: ['a', 2] })).toBe(false);
+    expect(validArguments(schema2020, { range: [1, 2], day: 'today' })).toBe(false);
+    expect(validArguments(schema2020, {})).toBe(false);
+  });
+});
